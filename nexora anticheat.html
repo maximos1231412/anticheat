@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexora - Advanced Minecraft Anticheat</title>
+    <meta name="description" content="Nexora is a cutting-edge Minecraft anticheat solution with advanced detection modules, real-time protection, and comprehensive security features.">
+    <meta name="keywords" content="minecraft, anticheat, security, protection, nexora, cheat detection, server protection">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/examples/js/controls/OrbitControls.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4f46e5",
+                        secondary: "#7c3aed",
+                        accent: "#10b981",
+                        dark: "#0f172a",
+                        light: "#f8fafc"
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+                        'slide-in': 'slide-in 0.5s ease-out',
+                        'fade-in': 'fade-in 0.3s ease-out',
+                        'scale-up': 'scale-up 0.3s ease-out'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: 1 },
+                            '50%': { opacity: 0.7 }
+                        },
+                        'slide-in': {
+                            '0%': { transform: 'translateY(20px)', opacity: 0 },
+                            '100%': { transform: 'translateY(0)', opacity: 1 }
+                        },
+                        'fade-in': {
+                            '0%': { opacity: 0 },
+                            '100%': { opacity: 1 }
+                        },
+                        'scale-up': {
+                            '0%': { transform: 'scale(0.9)', opacity: 0 },
+                            '100%': { transform: 'scale(1)', opacity: 1 }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1) 0%, rgba(124, 58, 237, 0.1) 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(79, 70, 229, 0.5);
+        }
+        
+        .module-icon {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        
+        #three-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .hero-section {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(79, 70, 229, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(124, 58, 237, 0.2) 0%, transparent 50%);
+            z-index: -1;
+        }
+        
+        .stat-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.2) 50%, transparent 100%);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-link {
+            transition: all 0.2s ease;
+        }
+        
+        .footer-link:hover {
+            color: #4f46e5;
+            transform: translateX(5px);
+        }
+        
+        
+/* Purchase Modal Styles */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+
+    /* animated open/close */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 220ms ease, visibility 220ms ease;
+    padding: 1.25rem;
+}
+
+.modal-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+
+.modal-content {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    border-radius: 18px;
+
+    width: min(92vw, 420px);
+    max-height: min(82vh, 720px);
+    overflow: auto;
+
+    padding: 1.5rem 1.25rem;
+    position: relative;
+
+    /* content animation */
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+    transition: transform 240ms ease, opacity 240ms ease;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-overlay.open .modal-content {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+/* nice scrollbar inside modal */
+.modal-content::-webkit-scrollbar { width: 10px; }
+.modal-content::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.12);
+    border-radius: 999px;
+    border: 2px solid rgba(15,23,42,0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-overlay,
+    .modal-content { transition: none !important; }
+}
+
+.modal-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .modal-close:hover {
+            color: #4f46e5;
+        }
+        
+        .purchase-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .purchase-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: rgba(79, 70, 229, 0.3);
+            z-index: 1;
+        }
+        
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .step-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(79, 70, 229, 0.2);
+            border: 2px solid #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #fff;
+        }
+        
+        .step.active .step-circle {
+            background: #4f46e5;
+            animation: pulse-glow 2s infinite;
+        }
+        
+        .step-label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+        }
+        
+        .step.active .step-label {
+            color: #fff;
+        }
+        
+        .purchase-features {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .feature-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            color: #10b981;
+        }
+        
+        .price-display {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .price-amount {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .price-note {
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .purchase-button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.125rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .purchase-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        .purchase-button i {
+            margin-right: 0.5rem;
+        }
+        
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+        }
+        
+        .security-badge i {
+            margin-right: 0.5rem;
+            color: #10b981;
+        }
+    
+
+/* Scroll reveal animation */
+.reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 500ms ease, transform 500ms ease;
+    will-change: opacity, transform;
+}
+.reveal.in {
+    opacity: 1;
+    transform: translateY(0);
+}
+.reveal.in.delay-1 { transition-delay: 80ms; }
+.reveal.in.delay-2 { transition-delay: 160ms; }
+.reveal.in.delay-3 { transition-delay: 240ms; }
+</style>
+</head>
+<body class="min-h-screen">
+    <!-- 3D Background Container -->
+    <div id="three-container"></div>
+    
+    <!-- Purchase Modal -->
+    <div id="purchase-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="modal-close" class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <div class="modal-header">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold">Nexora</span>
+                </div>
+                <h2 class="text-2xl font-bold mb-2">Purchase Nexora Anticheat</h2>
+                <p class="text-gray-400">Lifetime License - One Time Payment</p>
+            </div>
+            
+            <div class="purchase-steps">
+                <div class="step active">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Select</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Payment</div>
+                </div>
+                <div class="step">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Download</div>
+                </div>
+            </div>
+            
+            <div class="purchase-features">
+                <h3 class="text-lg font-bold mb-4">What You Get:</h3>
+                <div class="feature-item">
+                    <div class="feature-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium">Lifetime License</div>
+                        <div class="text-sm text-gray-400">One-time payment, updates included forever</div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium">All Security Modules</div>
+                        <div class="text-sm text-gray-400">Access to all current and future detection modules</div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium">Priority Support</div>
+                        <div class="text-sm text-gray-400">Direct access to our support team</div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-check">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div class="font-medium">Regular Updates</div>
+                        <div class="text-sm text-gray-400">Continuous improvements and new features</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="price-display">
+                <div class="price-amount">€20</div>
+                <div class="price-note">One-time payment • No recurring fees</div>
+            </div>
+            
+            <button id="complete-purchase" class="purchase-button">
+                <i class="fas fa-shopping-cart"></i>
+                Complete Purchase
+            </button>
+            
+            <div class="security-badge">
+                <i class="fas fa-lock"></i>
+                <span>Secure payment processed by Stripe</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-dark/80 border-b border-gray-800">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                        <i class="fas fa-shield-alt text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">Nexora</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-gray-300 hover:text-white transition-colors duration-200 font-medium">Home</a>
+                    <a href="#features" class="text-gray-300 hover:text-white transition-colors duration-200 font-medium">Features</a>
+                    <a href="#modules" class="text-gray-300 hover:text-white transition-colors duration-200 font-medium">Modules</a>
+                    <a href="#pricing" class="text-gray-300 hover:text-white transition-colors duration-200 font-medium">Pricing</a>
+                    <a href="#contact" class="text-gray-300 hover:text-white transition-colors duration-200 font-medium">Contact</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button id="discord-btn" class="btn-primary px-6 py-2 rounded-lg font-semibold flex items-center space-x-2">
+                        <i class="fab fa-discord"></i>
+                        <span>Join Discord</span>
+                    </button>
+                    <button class="md:hidden text-gray-300 hover:text-white">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section pt-20 pb-32 relative">
+        <div class="hero-overlay"></div>
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <div class="inline-flex items-center space-x-2 bg-gray-800/50 px-4 py-2 rounded-full mb-6">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    <span class="text-sm font-medium">PROTECTING MINECRAFT SERVERS WORLDWIDE</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 reveal">
+                    <span class="bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">Advanced</span>
+                    <br>
+                    <span>Minecraft Anticheat</span>
+                </h1>
+                
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto reveal delay-1">
+                    Nexora provides cutting-edge protection against cheats and exploits with real-time detection, machine learning algorithms, and comprehensive security modules.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6 reveal delay-2">
+                    <button id="showcase-btn" class="btn-primary px-8 py-3 rounded-lg font-semibold text-lg flex items-center space-x-2">
+                        <i class="fas fa-play-circle"></i>
+                        <span>View Showcase</span>
+                    </button>
+                    <button id="buy-now-hero" class="btn-secondary px-8 py-3 rounded-lg font-semibold text-lg flex items-center space-x-2">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Buy Now - €20</span>
+                    </button>
+                </div>
+                
+                <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="stat-card p-6 rounded-xl text-center reveal">
+                        <div class="text-3xl font-bold text-primary mb-2">99.8%</div>
+                        <div class="text-gray-400">Detection Accuracy</div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl text-center reveal delay-1">
+                        <div class="text-3xl font-bold text-secondary mb-2">24/7</div>
+                        <div class="text-gray-400">Real-time Protection</div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl text-center reveal delay-2">
+                        <div class="text-3xl font-bold text-accent mb-2">50+</div>
+                        <div class="text-gray-400">Security Modules</div>
+                    </div>
+                    <div class="stat-card p-6 rounded-xl text-center reveal delay-3">
+                        <div class="text-3xl font-bold text-white mb-2">5k+</div>
+                        <div class="text-gray-400">Protected Servers</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Why Choose <span class="text-primary">Nexora</span>?</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Our anticheat combines advanced technology with user-friendly configuration for the ultimate protection experience.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="card-hover bg-gray-900/50 p-8 rounded-2xl border border-gray-800">
+                    <div class="feature-icon bg-primary/20 text-primary">
+                        <i class="fas fa-brain text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">AI-Powered Detection</h3>
+                    <p class="text-gray-400">Machine learning algorithms adapt to new cheat methods and detect suspicious patterns in real-time.</p>
+                </div>
+                
+                <div class="card-hover bg-gray-900/50 p-8 rounded-2xl border border-gray-800">
+                    <div class="feature-icon bg-secondary/20 text-secondary">
+                        <i class="fas fa-bolt text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Lightweight Performance</h3>
+                    <p class="text-gray-400">Optimized code ensures minimal impact on server performance while providing maximum protection.</p>
+                </div>
+                
+                <div class="card-hover bg-gray-900/50 p-8 rounded-2xl border border-gray-800">
+                    <div class="feature-icon bg-accent/20 text-accent">
+                        <i class="fas fa-sliders-h text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Easy Configuration</h3>
+                    <p class="text-gray-400">Simple setup process with intuitive configuration options for all skill levels.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modules Section -->
+    <section id="modules" class="py-20 gradient-bg">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Security <span class="text-primary">Modules</span></h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">Comprehensive protection through specialized modules that target specific cheat categories.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="modules-container">
+                <!-- Modules will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-20">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">Simple <span class="text-primary">Pricing</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">One-time payment for lifetime access. No subscriptions, no hidden fees.</p>
+            </div>
+            
+            <div class="max-w-md mx-auto">
+                <div class="pricing-card bg-gray-900/50 p-8 rounded-2xl border-2 border-primary glow">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center px-4 py-1 rounded-full bg-primary/20 text-primary text-sm font-semibold mb-4">
+                            <i class="fas fa-crown mr-2"></i>
+                            LIFETIME LICENSE
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Nexora Anticheat</h3>
+                        <div class="text-5xl font-bold text-white mb-2">€20</div>
+                        <p class="text-gray-400">One-time payment</p>
+                    </div>
+                    
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-accent mr-3"></i>
+                            <span>All Security Modules Included</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-accent mr-3"></i>
+                            <span>Lifetime Updates</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-accent mr-3"></i>
+                            <span>Priority Support</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-accent mr-3"></i>
+                            <span>Easy Configuration</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-accent mr-3"></i>
+                            <span>Regular Feature Updates</span>
+                        </li>
+                    </ul>
+                    
+                    <button id="buy-now-pricing" class="btn-primary w-full py-4 rounded-lg font-semibold text-lg">
+                        <i class="fas fa-shopping-cart mr-2"></i> Purchase Now
+                    </button>
+                    
+                    <div class="text-center mt-6 text-sm text-gray-400">
+                        <i class="fas fa-shield-alt mr-2"></i>
+                        30-day money-back guarantee
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center bg-gradient-to-r from-primary/20 to-secondary/20 p-12 rounded-3xl">
+                <h2 class="text-4xl font-bold mb-6">Ready to Secure Your Server?</h2>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto reveal delay-1">Join thousands of server owners who trust Nexora for comprehensive Minecraft protection.</p>
+                
+                <div class="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-6 reveal delay-2">
+                    <button id="buy-now-cta" class="btn-primary px-8 py-3 rounded-lg font-semibold text-lg">
+                        <i class="fas fa-shopping-cart mr-2"></i> Buy Now - €20
+                    </button>
+                    <button id="contact-btn" class="btn-secondary px-8 py-3 rounded-lg font-semibold text-lg">
+                        <i class="fas fa-envelope mr-2"></i> Contact Support
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-gray-900/80 border-t border-gray-800 pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-2 mb-6">
+                        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                            <i class="fas fa-shield-alt text-white text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-bold">Nexora</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">Advanced Minecraft anticheat solution with cutting-edge detection technology and comprehensive protection modules.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-discord text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-colors">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Quick Links</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="footer-link text-gray-400 hover:text-white">Home</a></li>
+                        <li><a href="#features" class="footer-link text-gray-400 hover:text-white">Features</a></li>
+                        <li><a href="#modules" class="footer-link text-gray-400 hover:text-white">Modules</a></li>
+                        <li><a href="#pricing" class="footer-link text-gray-400 hover:text-white">Pricing</a></li>
+                        <li><a href="#contact" class="footer-link text-gray-400 hover:text-white">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Resources</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="footer-link text-gray-400 hover:text-white">Documentation</a></li>
+                        <li><a href="#" class="footer-link text-gray-400 hover:text-white">Installation Guide</a></li>
+                        <li><a href="#" class="footer-link text-gray-400 hover:text-white">Support Center</a></li>
+                        <li><a href="#" class="footer-link text-gray-400 hover:text-white">Community Forums</a></li>
+                        <li><a href="#" class="footer-link text-gray-400 hover:text-white">Changelog</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-6">Contact Us</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-envelope mr-3"></i>
+                            <span>support@nexora.com</span>
+                        </li>
+                        <li class="flex items-center text-gray-400">
+                            <i class="fas fa-globe mr-3"></i>
+                            <span>www.nexora.com</span>
+                        </li>
+                    </ul>
+                    
+                    <div class="mt-8">
+                        <h4 class="text-lg font-bold mb-4">Stay Updated</h4>
+                        <div class="flex">
+                            <input type="email" placeholder="Your email" class="bg-gray-800 text-white px-4 py-2 rounded-l-lg w-full focus:outline-none focus:ring-2 focus:ring-primary">
+                            <button class="bg-primary text-white px-4 py-2 rounded-r-lg font-semibold">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section-divider my-8"></div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-gray-400 text-sm mb-4 md:mb-0">
+                    &copy; 2023 Nexora Anticheat. All rights reserved.
+                </div>
+                <div class="flex space-x-6 text-sm text-gray-400">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-white transition-colors">Refund Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        // Define data at the beginning
+        const modules = [
+            { 
+                "id": 1, 
+                "name": "KillAura Detection", 
+                "description": "Detects and prevents automated attack patterns and unnatural hit angles.", 
+                "icon": "fas fa-crosshairs",
+                "color": "bg-red-500/20",
+                "textColor": "text-red-400"
+            },
+            { 
+                "id": 2, 
+                "name": "Flight Detection", 
+                "description": "Identifies unnatural movement patterns and impossible flight trajectories.", 
+                "icon": "fas fa-feather-alt",
+                "color": "bg-blue-500/20",
+                "textColor": "text-blue-400"
+            },
+            { 
+                "id": 3, 
+                "name": "Speed Detection", 
+                "description": "Monitors player movement speed and detects unnatural acceleration.", 
+                "icon": "fas fa-tachometer-alt",
+                "color": "bg-green-500/20",
+                "textColor": "text-green-400"
+            },
+            { 
+                "id": 4, 
+                "name": "Reach Detection", 
+                "description": "Prevents players from hitting entities beyond normal interaction range.", 
+                "icon": "fas fa-ruler-combined",
+                "color": "bg-purple-500/20",
+                "textColor": "text-purple-400"
+            },
+            { 
+                "id": 5, 
+                "name": "Elytra Target Detection", 
+                "description": "Detects and prevents cheating with elytra flight and targeting systems.", 
+                "icon": "fas fa-rocket",
+                "color": "bg-yellow-500/20",
+                "textColor": "text-yellow-400"
+            },
+            { 
+                "id": 6, 
+                "name": "Inventory Management", 
+                "description": "Monitors inventory interactions for suspicious item movements.", 
+                "icon": "fas fa-box-open",
+                "color": "bg-indigo-500/20",
+                "textColor": "text-indigo-400"
+            },
+            { 
+                "id": 7, 
+                "name": "Anti-Triggerbot", 
+                "description": "Prevents automated triggerbot cheats that automatically attack entities.", 
+                "icon": "fas fa-robot",
+                "color": "bg-pink-500/20",
+                "textColor": "text-pink-400"
+            },
+            { 
+                "id": 8, 
+                "name": "NoFall Detection", 
+                "description": "Identifies players avoiding fall damage through unnatural means.", 
+                "icon": "fas fa-mountain",
+                "color": "bg-teal-500/20",
+                "textColor": "text-teal-400"
+            },
+            { 
+                "id": 9, 
+                "name": "Chat Protection", 
+                "description": "Prevents spam, advertising, and malicious chat messages.", 
+                "icon": "fas fa-comment-alt",
+                "color": "bg-orange-500/20",
+                "textColor": "text-orange-400"
+            }
+        ];
+        
+        // Initialize Three.js 3D scene
+        let scene, camera, renderer, controls;
+        
+        function initThreeJS() {
+            // Create scene
+            scene = new THREE.Scene();
+            
+            // Create camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+            
+            // Create renderer
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('three-container').appendChild(renderer.domElement);
+            
+            // Add controls
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableZoom = false;
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+            
+            // Add ambient light
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            // Add directional light
+            const directionalLight = new THREE.DirectionalLight(0x4f46e5, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+            
+            // Create floating geometric shapes
+            const geometry1 = new THREE.IcosahedronGeometry(2, 0);
+            const material1 = new THREE.MeshPhongMaterial({ 
+                color: 0x4f46e5, 
+                transparent: true, 
+                opacity: 0.1,
+                wireframe: true 
+            });
+            const shape1 = new THREE.Mesh(geometry1, material1);
+            shape1.position.x = -8;
+            shape1.position.y = 3;
+            scene.add(shape1);
+            
+            const geometry2 = new THREE.TorusGeometry(1.5, 0.5, 16, 100);
+            const material2 = new THREE.MeshPhongMaterial({ 
+                color: 0x7c3aed, 
+                transparent: true, 
+                opacity: 0.1,
+                wireframe: true 
+            });
+            const shape2 = new THREE.Mesh(geometry2, material2);
+            shape2.position.x = 8;
+            shape2.position.y = -2;
+            scene.add(shape2);
+            
+            const geometry3 = new THREE.OctahedronGeometry(1.8, 0);
+            const material3 = new THREE.MeshPhongMaterial({ 
+                color: 0x10b981, 
+                transparent: true, 
+                opacity: 0.1,
+                wireframe: true 
+            });
+            const shape3 = new THREE.Mesh(geometry3, material3);
+            shape3.position.x = -5;
+            shape3.position.y = -5;
+            scene.add(shape3);
+            
+            // Animation loop
+            function animate() {
+                requestAnimationFrame(animate);
+                
+                // Rotate shapes
+                shape1.rotation.x += 0.005;
+                shape1.rotation.y += 0.005;
+                
+                shape2.rotation.x += 0.007;
+                shape2.rotation.y += 0.007;
+                
+                shape3.rotation.x += 0.004;
+                shape3.rotation.y += 0.004;
+                
+                // Float animation
+                const time = Date.now() * 0.001;
+                shape1.position.y = 3 + Math.sin(time * 0.5) * 0.5;
+                shape2.position.x = 8 + Math.sin(time * 0.7) * 0.3;
+                shape3.position.y = -5 + Math.sin(time * 0.6) * 0.4;
+                
+                controls.update();
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Load modules dynamically
+        function loadModules() {
+            const container = document.getElementById('modules-container');
+            container.innerHTML = '';
+            
+            modules.forEach(module => {
+                const moduleElement = document.createElement('div');
+                moduleElement.className = 'card-hover bg-gray-900/50 p-6 rounded-2xl border border-gray-800';
+                moduleElement.innerHTML = `
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="module-icon ${module.color} ${module.textColor}">
+                            <i class="${module.icon} text-2xl"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">${module.name}</h3>
+                    <p class="text-gray-400">${module.description}</p>
+                `;
+                container.appendChild(moduleElement);
+            });
+        }
+        
+        // Purchase modal functions
+        function openPurchaseModal() {
+            const modal = document.getElementById('purchase-modal');
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            
+            // Animate steps
+            const steps = document.querySelectorAll('.step');
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    step.classList.add('active');
+                }, index * 300);
+            });
+        }
+        
+        function closePurchaseModal() {
+            const modal = document.getElementById('purchase-modal');
+            modal.classList.remove('open');
+            setTimeout(() => {
+                document.body.style.overflow = 'auto';
+            }, 240);
+
+            // Reset steps
+            const steps = document.querySelectorAll('.step');
+            steps.forEach(step => {
+                step.classList.remove('active');
+            });
+        }
+        
+        // Button event handlers
+        function setupEventHandlers() {
+            // Discord button
+            document.getElementById('discord-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Redirecting to Discord server...\n\nYou can replace this with your actual Discord invite link.');
+                // window.open('https://discord.gg/your-invite-link', '_blank');
+            });
+            
+            // Showcase button
+            document.getElementById('showcase-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Opening showcase video...\n\nYou can embed a YouTube video or link to a showcase page here.');
+                // window.open('https://youtube.com/your-showcase-video', '_blank');
+            });
+            
+            // Buy now buttons
+            const buyNowButtons = ['buy-now-hero', 'buy-now-pricing', 'buy-now-cta'];
+            buyNowButtons.forEach(buttonId => {
+                document.getElementById(buttonId).addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openPurchaseModal();
+                });
+            });
+            
+            // Contact button
+            document.getElementById('contact-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Opening contact form...\n\nYou can implement a contact form modal or link to a contact page.');
+            });
+            
+            // Modal close button
+            document.getElementById('modal-close').addEventListener('click', function(e) {
+                e.preventDefault();
+                closePurchaseModal();
+            });
+            
+            // Complete purchase button
+            document.getElementById('complete-purchase').addEventListener('click', function(e) {
+                e.preventDefault();
+                alert('Processing payment...\n\nIn a real implementation, this would redirect to a payment processor like Stripe or PayPal.');
+                // window.open('https://payment-processor.com/checkout', '_blank');
+            });
+            
+            
+
+// Close modal on ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closePurchaseModal();
+});
+// Close modal when clicking outside
+            document.getElementById('purchase-modal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closePurchaseModal();
+                }
+            });
+            
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+        
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize 3D background
+            initThreeJS();
+            
+            // Load modules
+            loadModules();
+            
+            // Setup event handlers
+            setupEventHandlers();
+            
+            // Add animation to elements on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-in');
+                        entry.target.classList.add('in');
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe elements for animation
+            document.querySelectorAll('.card-hover, .pricing-card, .reveal').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
